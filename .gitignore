@@ -8,3 +8,4 @@ logs/
 tests/*.json
 .idea/
 .vscode/
+.DS_Store
