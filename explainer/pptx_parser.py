@@ -1,5 +1,5 @@
-from pptx import Presentation, presentation
-
+from pptx import Presentation
+from pathlib import Path
 from explainer.text_utils import clean_text
 
 def extract_slides(pptx_path: Path) -> list[tuple[int, str]]:
