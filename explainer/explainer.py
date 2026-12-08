@@ -15,19 +15,7 @@ OUTPUT_SUFFIX = ".json"
 
 
 async def explain_presentation(pptx_path: Path, output_path: Path | None = None) -> Path:
-    """Explain every slide that has text and save the results as JSON.
-
-    Slides are sent to Gemini concurrently. A slide that fails is saved with
-    its error message instead of stopping the whole run.
-
-    Args:
-        pptx_path: Path of the .pptx file to explain.
-        output_path: Where to save the JSON. Defaults to the presentation's
-            path with a .json extension.
-
-    Returns:
-        The path of the saved JSON file.
-    """
+    """Explain every slide that has text and save the results as JSON."""
     if output_path is None:
         output_path = pptx_path.with_suffix(OUTPUT_SUFFIX)
 

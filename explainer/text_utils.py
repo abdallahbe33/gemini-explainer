@@ -10,11 +10,7 @@ _HORIZONTAL_WHITESPACE = re.compile(r"[ \t]+")
 
 
 def clean_text(raw: str) -> str:
-    """Normalize whitespace in raw text.
-
-    Replaces special characters, collapses repeated spaces and tabs,
-    strips every line and removes empty lines.
-    """
+    """Clean up raw text extracted from a presentation slide."""
     text = raw
     for special, replacement in _SPECIAL_CHARACTERS.items():
         text = text.replace(special, replacement)

@@ -8,11 +8,9 @@ from explainer.text_utils import clean_text
 
 
 def extract_slides(pptx_path: Path) -> list[tuple[int, str]]:
-    """Return (slide_number, text) for every slide that contains text.
+    """Return (slide_number, text) for every slide that has text.
 
-    Slide numbers start at 1 and keep their original position, so skipped
-    empty slides leave gaps (e.g. 1, 2, 4). Errors opening the file are
-    left to the caller.
+    Empty slides are skipped but keep their original numbering (e.g. 1, 2, 4).
     """
     presentation = Presentation(str(pptx_path))
     slides = []
