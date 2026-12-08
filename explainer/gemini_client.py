@@ -28,11 +28,7 @@ class GeminiClient:
         self._semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
     async def explain(self, prompt: str) -> str:
-        """Return Gemini's reply to the prompt.
-
-        Retries when rate limited (HTTP 429). Raises asyncio.TimeoutError if a
-        request takes too long, and errors.APIError for any other API error.
-        """
+        """Return Gemini's reply to the prompt."""
         async with self._semaphore:
             for attempt in range(MAX_RETRIES):
                 try:
