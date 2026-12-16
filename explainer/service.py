@@ -1,9 +1,14 @@
 import asyncio
 import logging
 import time
+from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 from explainer.config import (
+    LOG_BACKUP_DAYS,
+    LOG_FILE,
+    LOG_FORMAT,
+    LOGS_DIR,
     OUTPUT_SUFFIX,
     OUTPUTS_DIR,
     POLL_INTERVAL_SECONDS,
@@ -14,8 +19,6 @@ from explainer.config import (
 from explainer.explainer import explain_presentation
 
 logger = logging.getLogger("explainer.service")
-
-LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 
 def run_forever() -> None:
@@ -65,9 +68,19 @@ def _output_path(uid: str) -> Path:
     return OUTPUTS_DIR / f"{uid}{OUTPUT_SUFFIX}"
 
 
-def main() -> None:
+def _configure_logging() -> None:
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    file_handler = TimedRotatingFileHandler(
+        LOG_FILE, when="midnight", backupCount=LOG_BACKUP_DAYS, encoding="utf-8"
+    )
+    file_handler.setFormatter(logging.Formatter(LOG_FORMAT))
     logging.basicConfig(level=logging.WARNING, format=LOG_FORMAT)
+    logging.getLogger().addHandler(file_handler)
     logging.getLogger("explainer").setLevel(logging.INFO)
+
+
+def main() -> None:
+    _configure_logging()
     try:
         run_forever()
     except KeyboardInterrupt:

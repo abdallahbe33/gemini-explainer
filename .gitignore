@@ -11,3 +11,5 @@ tests/*.json
 .DS_Store
 uploads/
 outputs/
+*.egg-info/
+build/
