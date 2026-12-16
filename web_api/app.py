@@ -1,6 +1,8 @@
+import json
 import uuid
+from datetime import datetime
+from pathlib import Path
 
-from anyio import Path
 from flask import Flask, jsonify, request
 from werkzeug.utils import secure_filename
 
@@ -20,39 +22,58 @@ FILENAME_SEPARATOR = "_"
 
 app = Flask(__name__)
 
+
 def create_app() -> Flask:
     UPLOADS_DIR.mkdir(exist_ok=True)
     OUTPUTS_DIR.mkdir(exist_ok=True)
-    app.config["UPLOADS_DIR"] = UPLOADS_DIR
-    app.config["OUTPUTS_DIR"] = OUTPUTS_DIR
     return app
+
 
 @app.post("/upload")
 def upload():
     file = request.files.get("file")
-    if not file:
-        return jsonify(error="no file uploaded"), 400
-    uid = str(uuid.uuid4())
+    if not file or not file.filename:
+        return jsonify(error="No file was uploaded"), 400
     if Path(file.filename).suffix.lower() != ALLOWED_SUFFIX:
-        return jsonify(error=f"file suffix must be {ALLOWED_SUFFIX}"), 400
-    file_path = app.config["UPLOADS_DIR"] / f"{uid}{ALLOWED_SUFFIX}"
-    file.save(file_path)
+        return jsonify(error=f"File must be a {ALLOWED_SUFFIX} file"), 400
+
+    uid = str(uuid.uuid4())
     timestamp = datetime.now().strftime(TIMESTAMP_FORMAT)
-    safe_name = secure_filename(file.filename)   # from werkzeug.utils import secure_filename
-    file_path = UPLOADS_DIR / f"{uid}_{timestamp}_{safe_name}"
-    return jsonify(uid=uid, filename=file.filename), 200
+    safe_name = secure_filename(file.filename)
+    file.save(UPLOADS_DIR / FILENAME_SEPARATOR.join((uid, timestamp, safe_name)))
+    return jsonify(uid=uid)
 
 
 @app.get("/status/<uid>")
-def status(uid):
+def status(uid: str):
+    upload_path = _find_upload(uid)
+    if upload_path is None:
+        return jsonify(status=STATUS_NOT_FOUND, filename=None, timestamp=None, explanation=None), 404
+
+    _, timestamp, filename = upload_path.name.split(FILENAME_SEPARATOR, 2)
+    explanation = _read_explanation(uid)
+    return jsonify(
+        status=STATUS_DONE if explanation is not None else STATUS_PENDING,
+        filename=filename,
+        timestamp=datetime.strptime(timestamp, TIMESTAMP_FORMAT).isoformat(),
+        explanation=explanation,
+    )
+
+
+def _find_upload(uid: str) -> Path | None:
     try:
-        uuid_obj = uuid.UUID(uid)
+        uuid.UUID(uid)
     except ValueError:
-        return jsonify(error="invalid uid"), 400
-    file_path = app.config["UPLOADS_DIR"] / f"{uid}{ALLOWED_SUFFIX}"
-    if not file_path.exists():
-        return jsonify(error="file not found"), 404
-    return jsonify(status="ready"), 200     
+        return None
+    matches = sorted(UPLOADS_DIR.glob(f"{uid}{FILENAME_SEPARATOR}*"))
+    return matches[0] if matches else None
+
+
+def _read_explanation(uid: str) -> list | None:
+    output_path = OUTPUTS_DIR / f"{uid}.json"
+    if not output_path.is_file():
+        return None
+    return json.loads(output_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
