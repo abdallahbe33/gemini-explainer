@@ -9,3 +9,5 @@ tests/*.json
 .idea/
 .vscode/
 .DS_Store
+uploads/
+outputs/
