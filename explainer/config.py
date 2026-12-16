@@ -1,5 +1,6 @@
 """Settings for the explainer."""
 
+import os
 from pathlib import Path
 
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -11,9 +12,10 @@ RETRY_BASE_DELAY_SECONDS = 5  # doubles each retry: 5, 10, 20
 RATE_LIMIT_STATUS_CODE = 429
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-UPLOADS_DIR = PROJECT_ROOT / "uploads"
-OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+DATA_DIR = Path(os.getenv("EXPLAINER_DATA_DIR", PROJECT_ROOT))
+UPLOADS_DIR = DATA_DIR / "uploads"
+OUTPUTS_DIR = DATA_DIR / "outputs"
 UPLOAD_SUFFIX = ".pptx"
 OUTPUT_SUFFIX = ".json"
 UPLOAD_NAME_SEPARATOR = "_"
-POLL_INTERVAL_SECONDS = 10
+POLL_INTERVAL_SECONDS = float(os.getenv("EXPLAINER_POLL_INTERVAL", "10"))
