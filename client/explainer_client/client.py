@@ -2,7 +2,7 @@ from pathlib import Path
 
 import requests
 
-from client.status import Status
+from explainer_client.status import Status
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8000"
 DEFAULT_TIMEOUT_SECONDS = 10

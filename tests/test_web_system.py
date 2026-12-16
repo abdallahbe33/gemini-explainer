@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from client import ExplainerClient, ExplainerClientError
+from explainer_client import ExplainerClient, ExplainerClientError
 from conftest import DEMO_PPTX, TEST_POLL_INTERVAL_SECONDS, requires_api_key, wait_for
 
 PROCESSING_TIMEOUT_SECONDS = 120

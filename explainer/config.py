@@ -19,3 +19,8 @@ UPLOAD_SUFFIX = ".pptx"
 OUTPUT_SUFFIX = ".json"
 UPLOAD_NAME_SEPARATOR = "_"
 POLL_INTERVAL_SECONDS = float(os.getenv("EXPLAINER_POLL_INTERVAL", "10"))
+
+LOGS_DIR = DATA_DIR / "logs" / "explainer"
+LOG_FILE = LOGS_DIR / "explainer.log"
+LOG_BACKUP_DAYS = 5
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"

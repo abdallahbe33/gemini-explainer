@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from client import ExplainerClient
+from explainer_client import ExplainerClient
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEMO_PPTX = PROJECT_ROOT / "tests" / "demo.pptx"
