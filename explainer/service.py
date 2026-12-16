@@ -22,7 +22,7 @@ def run_forever() -> None:
     UPLOADS_DIR.mkdir(exist_ok=True)
     OUTPUTS_DIR.mkdir(exist_ok=True)
     failed_uids: set[str] = set()
-    logger.info("Explainer started, watching %s every %d seconds", UPLOADS_DIR, POLL_INTERVAL_SECONDS)
+    logger.info("Explainer started, watching %s every %g seconds", UPLOADS_DIR, POLL_INTERVAL_SECONDS)
 
     while True:
         _process_pending_uploads(failed_uids)
