@@ -12,6 +12,7 @@ from explainer.prompt_builder import build_prompt
 logger = logging.getLogger(__name__)
 
 OUTPUT_SUFFIX = ".json"
+TEMP_SUFFIX = ".tmp"
 
 
 async def explain_presentation(pptx_path: Path, output_path: Path | None = None) -> Path:
@@ -46,5 +47,7 @@ async def _explain_slide(client: GeminiClient, slide_number: int, slide_text: st
 def _save_json(results: list[dict], output_path: Path) -> None:
     """Write the results to a JSON file, creating its folder if needed."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", encoding="utf-8") as file:
+    temp_path = output_path.with_suffix(TEMP_SUFFIX)
+    with temp_path.open("w", encoding="utf-8") as file:
         json.dump(results, file, indent=2, ensure_ascii=False)
+    temp_path.replace(output_path)
